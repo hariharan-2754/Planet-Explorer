@@ -73,23 +73,48 @@
       this.bindEvents();
       this.updateMenuProgress();
       this.updateTouchVisibility();
+      this.enforceUrlLevelGuard();
       this.loop(0);
     }
 
     loadProgress() {
+      const defaults = {
+        discovered: [],
+        bestScore: 0,
+        unlockedLevels: [1],
+        completedLevels: []
+      };
       try {
         const raw = localStorage.getItem(this.storageKey);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const completed = Array.isArray(parsed.completedLevels)
+            ? [...new Set(parsed.completedLevels.map(Number).filter((n) => n >= 1))]
+            : [];
+          const rawUnlocked = Array.isArray(parsed.unlockedLevels)
+            ? [...new Set(parsed.unlockedLevels.map(Number).filter((n) => n >= 1))]
+            : [1];
+
+          // Enforce sequential unlock integrity: level N > 1 requires level N-1 completed
+          const validUnlocked = [1];
+          const allIds = Object.keys(global.GameData.LEVELS).map(Number).sort((a, b) => a - b);
+          for (const id of allIds) {
+            if (id > 1 && completed.includes(id - 1) && rawUnlocked.includes(id)) {
+              validUnlocked.push(id);
+            }
+          }
+
           return {
             discovered: Array.isArray(parsed.discovered) ? parsed.discovered : [],
-            bestScore: Number(parsed.bestScore) || 0
+            bestScore: Number(parsed.bestScore) || 0,
+            unlockedLevels: validUnlocked,
+            completedLevels: completed
           };
         }
       } catch (_) {
         // Safe fallback if storage is unavailable
       }
-      return { discovered: [], bestScore: 0 };
+      return defaults;
     }
 
     saveProgress() {
@@ -98,6 +123,26 @@
       } catch (_) {
         // Ignore storage quota errors
       }
+    }
+
+    isLevelUnlocked(levelId) {
+      return this.progressData.unlockedLevels.includes(Number(levelId));
+    }
+
+    isLevelCompleted(levelId) {
+      return this.progressData.completedLevels.includes(Number(levelId));
+    }
+
+    recordLevelCompleted(levelId) {
+      const id = Number(levelId);
+      if (!this.progressData.completedLevels.includes(id)) {
+        this.progressData.completedLevels.push(id);
+      }
+      const nextId = id + 1;
+      if (global.GameData.LEVELS[nextId] && !this.progressData.unlockedLevels.includes(nextId)) {
+        this.progressData.unlockedLevels.push(nextId);
+      }
+      this.saveProgress();
     }
 
     recordDiscovery(planetId) {
@@ -114,6 +159,17 @@
       }
     }
 
+    showMenuLockMessage(message) {
+      const el = this.dom.menuLockNotice;
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(this.lockNoticeTimeout);
+      this.lockNoticeTimeout = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3200);
+    }
+
     updateMenuProgress() {
       const count = this.progressData.discovered.length;
       if (this.dom.menuDiscovered) {
@@ -122,6 +178,68 @@
       if (this.dom.menuBestScore) {
         this.dom.menuBestScore.textContent = String(this.progressData.bestScore);
       }
+
+      // Update Level 1 card state
+      if (this.dom.l1StatusBadge) {
+        const l1Done = this.isLevelCompleted(1);
+        this.dom.l1StatusBadge.textContent = l1Done ? '✓ COMPLETED' : 'UNLOCKED';
+        this.dom.l1StatusBadge.className = `level-status-badge ${l1Done ? 'completed' : 'unlocked'}`;
+      }
+
+      // Update Level 2 card lock/unlock state
+      if (this.dom.btnSelectL2 && this.dom.l2StatusBadge) {
+        const l2Unlocked = this.isLevelUnlocked(2);
+        const l2Done = this.isLevelCompleted(2);
+        this.dom.btnSelectL2.classList.toggle('locked', !l2Unlocked);
+        this.dom.btnSelectL2.setAttribute('aria-disabled', String(!l2Unlocked));
+
+        if (!l2Unlocked) {
+          this.dom.l2StatusBadge.textContent = '🔒 LOCKED';
+          this.dom.l2StatusBadge.className = 'level-status-badge locked';
+          if (this.dom.l2LockHint) {
+            this.dom.l2LockHint.textContent = 'Complete the previous level to unlock';
+            this.dom.l2LockHint.classList.remove('hidden');
+          }
+        } else {
+          this.dom.l2StatusBadge.textContent = l2Done ? '✓ COMPLETED' : 'UNLOCKED';
+          this.dom.l2StatusBadge.className = `level-status-badge ${l2Done ? 'completed' : 'unlocked'}`;
+          if (this.dom.l2LockHint) {
+            this.dom.l2LockHint.classList.add('hidden');
+          }
+        }
+      }
+    }
+
+    enforceUrlLevelGuard() {
+      const checkUrl = () => {
+        let requested = null;
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('level')) {
+          requested = Number(params.get('level'));
+        } else if (window.location.hash) {
+          const match = window.location.hash.match(/level[=_-]?(\d+)/i);
+          if (match) requested = Number(match[1]);
+        }
+
+        if (!requested || !global.GameData.LEVELS[requested]) return;
+
+        if (!this.isLevelUnlocked(requested)) {
+          try {
+            const cleanUrl = window.location.pathname;
+            window.history.replaceState(null, '', cleanUrl);
+          } catch (_) {
+            // Ignore on restricted file:// histories
+          }
+          this.returnToMenu();
+          this.showMenuLockMessage(`🔒 Level ${requested} is locked! Complete the previous level to unlock.`);
+        } else if (this.state === STATES.MENU) {
+          this.startLevel(requested);
+        }
+      };
+
+      checkUrl();
+      window.addEventListener('hashchange', checkUrl);
+      window.addEventListener('popstate', checkUrl);
     }
 
     cacheDOM() {
@@ -132,6 +250,10 @@
         btnStartGame: document.getElementById('btnStartGame'),
         btnSelectL1: document.getElementById('btnSelectL1'),
         btnSelectL2: document.getElementById('btnSelectL2'),
+        l1StatusBadge: document.getElementById('l1StatusBadge'),
+        l2StatusBadge: document.getElementById('l2StatusBadge'),
+        l2LockHint: document.getElementById('l2LockHint'),
+        menuLockNotice: document.getElementById('menuLockNotice'),
         btnCodex: document.getElementById('btnCodex'),
         btnHowToPlay: document.getElementById('btnHowToPlay'),
         btnGameInfo: document.getElementById('btnGameInfo'),
@@ -277,6 +399,14 @@
         this.startLevel(1);
       });
       this.bindTap(this.dom.btnSelectL2, () => {
+        if (!this.isLevelUnlocked(2)) {
+          this.sfx.wrongAnswer();
+          this.dom.btnSelectL2.classList.remove('shake');
+          void this.dom.btnSelectL2.offsetWidth;
+          this.dom.btnSelectL2.classList.add('shake');
+          this.showMenuLockMessage('🔒 Complete the previous level to unlock Level 2!');
+          return;
+        }
         this.sfx.uiClick();
         this.totalExpeditionScore = 0;
         this.startLevel(2);
@@ -380,7 +510,7 @@
       // Victory Modal
       this.bindTap(this.dom.btnNextLevel, () => {
         this.sfx.uiClick();
-        this.startLevel(2, true);
+        this.startLevel(this.currentLevelId + 1, true);
       });
       this.bindTap(this.dom.btnPlayAgain, () => {
         this.sfx.uiClick();
@@ -653,14 +783,22 @@
     }
 
     startLevel(levelId, carryScore = false) {
-      const level = global.GameData.LEVELS[levelId];
-      if (!level) return;
+      const targetId = Number(levelId);
+      const level = global.GameData.LEVELS[targetId];
+      if (!level) return false;
+
+      if (!this.isLevelUnlocked(targetId)) {
+        this.sfx.wrongAnswer();
+        this.returnToMenu();
+        this.showMenuLockMessage(`🔒 Level ${targetId} is locked! Complete the previous level to unlock.`);
+        return false;
+      }
 
       this.hideAllModals();
       this.keys.clear();
       this.clearTouchDirs();
 
-      this.currentLevelId = levelId;
+      this.currentLevelId = targetId;
       if (!carryScore) {
         this.levelScore = 0;
       } else {
@@ -913,24 +1051,33 @@
 
       const totalPlanets = this.planets.length;
       const totalPods = this.dataPods.length;
+      const nextLevelId = this.currentLevelId + 1;
+      const hasNextLevel = Boolean(global.GameData.LEVELS[nextLevelId]);
+
+      this.recordLevelCompleted(this.currentLevelId);
 
       if (this.currentLevelId === 1) {
         this.totalExpeditionScore = this.levelScore;
-        this.dom.victoryKicker.textContent = 'LEVEL 1 COMPLETE';
-        this.dom.victoryTitle.textContent = 'Training Sector Cleared!';
+        this.dom.victoryKicker.textContent = 'LEVEL 1 COMPLETED!';
+        this.dom.victoryTitle.textContent = 'Level Completed!';
         this.dom.victoryMessage.textContent =
-          'Great job! You identified all Inner Solar System planets and gathered every data pod. Ready for Level 2 Challenge Mode?';
-        this.dom.btnNextLevel.classList.remove('hidden');
+          'Great job! You identified all Inner Solar System planets and gathered every data pod. Level 2: Challenge Mode is now unlocked!';
       } else {
         const timeBonus = Math.ceil(this.timeRemaining) * 5;
         const shieldBonus = this.shields * 50;
         this.levelScore += timeBonus + shieldBonus;
         this.totalExpeditionScore = this.levelScore;
 
-        this.dom.victoryKicker.textContent = 'MISSION VICTORY';
-        this.dom.victoryTitle.textContent = 'Planet Explorer Accomplished!';
+        this.dom.victoryKicker.textContent = `LEVEL ${this.currentLevelId} COMPLETED!`;
+        this.dom.victoryTitle.textContent = 'Level Completed!';
         this.dom.victoryMessage.textContent =
           `Outstanding piloting! You survived the hazard field with a +${timeBonus} time bonus and +${shieldBonus} shield bonus.`;
+      }
+
+      if (hasNextLevel) {
+        this.dom.btnNextLevel.textContent = `Next Level (Level ${nextLevelId})`;
+        this.dom.btnNextLevel.classList.remove('hidden');
+      } else {
         this.dom.btnNextLevel.classList.add('hidden');
       }
 

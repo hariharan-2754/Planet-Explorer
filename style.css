@@ -279,11 +279,30 @@ button,
 }
 
 .section-heading {
-  margin: 0 0 12px;
+  margin: 0;
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--text-muted);
+}
+
+.section-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.menu-lock-notice {
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: #fecdd3;
+  background: rgba(127, 29, 29, 0.72);
+  border: 1px solid rgba(251, 113, 133, 0.55);
+  padding: 4px 12px;
+  border-radius: 999px;
 }
 
 .level-grid {
@@ -293,6 +312,8 @@ button,
 }
 
 .level-card {
+  display: flex;
+  flex-direction: column;
   text-align: left;
   background: rgba(15, 23, 42, 0.75);
   border: 1px solid rgba(148, 163, 184, 0.24);
@@ -300,13 +321,75 @@ button,
   padding: 18px;
   color: var(--text-main);
   cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, opacity 0.16s ease;
 }
 
-.level-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--cyan);
-  background: rgba(20, 33, 66, 0.9);
+@media (hover: hover) {
+  .level-card:not(.locked):hover {
+    transform: translateY(-2px);
+    border-color: var(--cyan);
+    background: rgba(20, 33, 66, 0.9);
+  }
+}
+
+.level-card.locked {
+  opacity: 0.68;
+  cursor: not-allowed;
+  border-color: rgba(148, 163, 184, 0.18);
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.level-card.shake {
+  animation: cardShake 0.35s ease;
+}
+
+.level-status-badge {
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.level-status-badge.unlocked {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.level-status-badge.completed {
+  background: rgba(52, 211, 153, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+}
+
+.level-status-badge.locked {
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.level-card-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lock-hint {
+  font-size: 0.76rem;
+  color: #fda4af;
+  font-weight: 600;
+}
+
+@keyframes cardShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-4px); }
 }
 
 .level-card-top {
