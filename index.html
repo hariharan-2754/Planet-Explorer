@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>G0381: Planet Explorer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ==================== MAIN MENU ==================== -->
+    <section id="menuScreen" class="screen menu-screen active" aria-label="Main Menu">
+      <div class="star-backdrop" aria-hidden="true"></div>
+      <div class="menu-card">
+        <div class="menu-header">
+          <img src="assets/images/logo-emblem.svg" alt="Planet Explorer Emblem" class="menu-emblem" />
+          <div>
+            <span class="project-badge">PROJECT G0381 &bull; EDUCATIONAL</span>
+            <h1 class="game-title">PLANET EXPLORER</h1>
+            <p class="game-subtitle">Pilot your research craft, identify Solar System worlds, and gather scientific telemetry.</p>
+          </div>
+        </div>
+
+        <div class="menu-actions-primary">
+          <button id="btnStartGame" class="btn btn-primary btn-lg" type="button">
+            Start Mission (Level 1)
+          </button>
+          <div class="menu-secondary-row">
+            <button id="btnCodex" class="btn btn-secondary" type="button">Planet Codex</button>
+            <button id="btnHowToPlay" class="btn btn-secondary" type="button">How to Play</button>
+            <button id="btnGameInfo" class="btn btn-secondary" type="button">Game Info</button>
+            <button id="btnMenuMute" class="btn btn-ghost" type="button" aria-label="Toggle Sound">Sound: ON</button>
+          </div>
+          <div class="menu-record-pill">
+            <span>DISCOVERED: <strong id="menuDiscovered" class="mono">0 / 8</strong></span>
+            <span>BEST SCORE: <strong id="menuBestScore" class="mono">0</strong></span>
+          </div>
+        </div>
+
+        <div class="level-select-section">
+          <h2 class="section-heading">Select Sector</h2>
+          <div class="level-grid">
+            <button id="btnSelectL1" class="level-card" type="button">
+              <div class="level-card-top">
+                <span class="level-pill level-pill-easy">LEVEL 1 &bull; TRAINING</span>
+                <span class="level-tag">No Timer</span>
+              </div>
+              <h3>Inner Solar System</h3>
+              <p>Identify Mercury, Venus, Earth &amp; Mars and collect 4 Data Pods at your own pace.</p>
+            </button>
+
+            <button id="btnSelectL2" class="level-card" type="button">
+              <div class="level-card-top">
+                <span class="level-pill level-pill-challenge">LEVEL 2 &bull; CHALLENGE</span>
+                <span class="level-tag">90s Timer</span>
+              </div>
+              <h3>Outer Giants &amp; Hazards</h3>
+              <p>Identify Jupiter, Saturn, Uranus &amp; Neptune and collect 6 Data Pods while dodging moving obstacles.</p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="gameScreen" class="screen game-screen" aria-label="Game Arena">
+      <!-- Top HUD -->
+      <header class="hud-bar">
+        <div class="hud-group hud-left">
+          <div class="hud-chip hud-level">
+            <span class="hud-label">SECTOR</span>
+            <strong id="hudLevelName">Level 1: Training</strong>
+          </div>
+          <div class="hud-chip">
+            <span class="hud-label">SCORE</span>
+            <strong id="hudScore" class="mono">0</strong>
+          </div>
+          <div class="hud-chip">
+            <span class="hud-label">TIME</span>
+            <strong id="hudTimer" class="mono">&infin;</strong>
+          </div>
+          <div id="hudShieldChip" class="hud-chip hidden">
+            <span class="hud-label">SHIELDS</span>
+            <strong id="hudShields" class="mono shields-text">&hearts;&hearts;&hearts;</strong>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="hud-stat">
+            <span class="hud-label">PLANETS</span>
+            <strong id="hudPlanets" class="mono">0 / 4</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">DATA PODS</span>
+            <strong id="hudData" class="mono">0 / 4</strong>
+          </div>
+          <div class="progress-wrap" title="Mission Progress">
+            <div class="progress-label-row">
+              <span>PROGRESS</span>
+              <span id="hudProgressPct" class="mono">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="hudProgressBar" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-actions">
+          <button id="btnDataLog" class="btn btn-hud" type="button" title="View Collected Scientific Data">Data Log</button>
+          <button id="btnToggleTouch" class="btn btn-hud" type="button" title="Toggle On-Screen Controls">Pad</button>
+          <button id="btnGameMute" class="btn btn-hud" type="button" title="Toggle Sound">SFX</button>
+          <button id="btnPause" class="btn btn-hud" type="button">Pause</button>
+          <button id="btnRestartHud" class="btn btn-hud btn-hud-warn" type="button">Restart</button>
+        </div>
+      </header>
+
+      <!-- Main Canvas Stage -->
+      <main class="stage-wrap">
+        <canvas id="gameCanvas" width="1080" height="640" tabindex="0"></canvas>
+
+        <!-- Contextual Instruction / Feedback Banner -->
+        <div id="guidanceBanner" class="guidance-banner">
+          <span id="guidanceText">Use Arrow Keys or WASD to explore. Approach a planet and press SPACE to scan!</span>
+          <button id="btnContextScan" class="btn btn-scan hidden" type="button">SCAN PLANET (SPACE)</button>
+        </div>
+
+        <!-- Live Collected Data Log Toast -->
+        <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+        <!-- Mobile / Touch On-Screen Controls -->
+        <div id="touchControls" class="touch-controls hidden" aria-label="Touch Controls">
+          <div class="dpad" role="group" aria-label="Directional Pad">
+            <button class="dpad-btn dpad-up" data-dir="up" type="button" aria-label="Move Up">&#9650;</button>
+            <button class="dpad-btn dpad-left" data-dir="left" type="button" aria-label="Move Left">&#9664;</button>
+            <button class="dpad-btn dpad-right" data-dir="right" type="button" aria-label="Move Right">&#9654;</button>
+            <button class="dpad-btn dpad-down" data-dir="down" type="button" aria-label="Move Down">&#9660;</button>
+          </div>
+          <button id="btnTouchScan" class="touch-scan-btn" type="button">SCAN</button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== PLANET IDENTIFICATION MODAL ==================== -->
+    <div id="quizModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+      <div class="modal-card quiz-card">
+        <div class="quiz-header">
+          <span class="modal-kicker">PLANETARY SCANNER LOCKED</span>
+          <h2 id="quizTitle">Identify This Planet</h2>
+        </div>
+
+        <div class="quiz-body">
+          <div class="quiz-planet-preview">
+            <canvas id="quizPreviewCanvas" width="140" height="140"></canvas>
+            <div class="quiz-meta">
+              <span id="quizPlanetType" class="meta-pill">Terrestrial Planet</span>
+              <span id="quizPlanetOrder" class="meta-pill meta-pill-alt">Order</span>
+            </div>
+          </div>
+
+          <div class="quiz-clue-box">
+            <p class="clue-heading">Scanner Telemetry Clue:</p>
+            <p id="quizClueText" class="clue-text"></p>
+          </div>
+
+          <div id="quizChoices" class="quiz-choices"></div>
+
+          <div id="quizFeedback" class="quiz-feedback hidden" role="status"></div>
+        </div>
+
+        <div class="quiz-footer">
+          <button id="btnQuizContinue" class="btn btn-primary hidden" type="button">Log Data &amp; Continue</button>
+          <button id="btnQuizCancel" class="btn btn-ghost" type="button">Return to Flight</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAUSE OVERLAY ==================== -->
+    <div id="pauseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="modal-card compact-card">
+        <span class="modal-kicker">MISSION PAUSED</span>
+        <h2 id="pauseTitle">Flight Systems on Standby</h2>
+        <p class="modal-sub">Resume exploration, restart the current sector, or return to the main menu.</p>
+        <div class="modal-stack">
+          <button id="btnResume" class="btn btn-primary" type="button">Resume Mission</button>
+          <button id="btnPauseRestart" class="btn btn-secondary" type="button">Restart Sector</button>
+          <button id="btnPauseMenu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VICTORY / LEVEL COMPLETE SCREEN ==================== -->
+    <div id="victoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+      <div class="modal-card result-card victory-card">
+        <span id="victoryKicker" class="modal-kicker kicker-success">SECTOR COMPLETE</span>
+        <h2 id="victoryTitle">Mission Accomplished!</h2>
+        <p id="victoryMessage" class="modal-sub"></p>
+
+        <div class="result-stats-grid">
+          <div class="result-stat">
+            <span>FINAL SCORE</span>
+            <strong id="vicScore" class="mono">0</strong>
+          </div>
+          <div class="result-stat">
+            <span>PLANETS IDENTIFIED</span>
+            <strong id="vicPlanets" class="mono">0 / 4</strong>
+          </div>
+          <div class="result-stat">
+            <span>SCIENTIFIC DATA</span>
+            <strong id="vicData" class="mono">0 / 4</strong>
+          </div>
+        </div>
+
+        <div id="vicSamplesBox" class="samples-box">
+          <h3>Collected Scientific Data Log</h3>
+          <ul id="vicSamplesList" class="samples-list"></ul>
+        </div>
+
+        <div class="modal-row">
+          <button id="btnNextLevel" class="btn btn-primary hidden" type="button">Start Level 2: Challenge Mode</button>
+          <button id="btnPlayAgain" class="btn btn-secondary" type="button">Play Again</button>
+          <button id="btnVicMenu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== GAME OVER SCREEN ==================== -->
+    <div id="gameOverModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+      <div class="modal-card result-card gameover-card">
+        <span class="modal-kicker kicker-danger">MISSION FAILED</span>
+        <h2 id="gameOverTitle">Game Over</h2>
+        <p id="gameOverMessage" class="modal-sub">Your exploration run ended before all objectives were completed.</p>
+
+        <div class="result-stats-grid">
+          <div class="result-stat">
+            <span>FINAL SCORE</span>
+            <strong id="goScore" class="mono">0</strong>
+          </div>
+          <div class="result-stat">
+            <span>PLANETS IDENTIFIED</span>
+            <strong id="goPlanets" class="mono">0 / 4</strong>
+          </div>
+          <div class="result-stat">
+            <span>DATA COLLECTED</span>
+            <strong id="goData" class="mono">0 / 6</strong>
+          </div>
+        </div>
+
+        <div class="modal-row">
+          <button id="btnGameOverRestart" class="btn btn-primary" type="button">Restart Level</button>
+          <button id="btnGameOverMenu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== HOW TO PLAY MODAL ==================== -->
+    <div id="howToPlayModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+      <div class="modal-card info-card">
+        <span class="modal-kicker">FLIGHT BRIEFING</span>
+        <h2 id="howTitle">How to Play Planet Explorer</h2>
+        <div class="info-grid">
+          <div class="info-block">
+            <h3>Desktop Controls</h3>
+            <ul>
+              <li><strong>Arrow Keys / WASD:</strong> Fly your explorer craft</li>
+              <li><strong>Spacebar / E / Click Planet:</strong> Scan nearby planet</li>
+              <li><strong>Mouse Click:</strong> Select planet identification answer</li>
+              <li><strong>Escape / P:</strong> Pause or resume mission</li>
+            </ul>
+          </div>
+          <div class="info-block">
+            <h3>Mobile &amp; Touch</h3>
+            <ul>
+              <li><strong>On-Screen D-Pad:</strong> Steer in any direction</li>
+              <li><strong>SCAN Button:</strong> Lock onto nearby planet</li>
+              <li><strong>Tap Answers:</strong> Identify the planet &amp; log data</li>
+            </ul>
+          </div>
+        </div>
+        <div class="info-block">
+          <h3>Mission Objectives</h3>
+          <p><strong>Level 1 (Training Mode):</strong> Explore the Inner Solar System with no time limit. Identify all 4 planets and collect 4 Data Pods.</p>
+          <p><strong>Level 2 (Challenge Mode):</strong> Explore the Outer Giants within 90 seconds while dodging moving asteroids and defense drones!</p>
+        </div>
+        <div class="modal-row">
+          <button id="btnCloseHow" class="btn btn-primary" type="button">Got It</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== GAME INFO MODAL ==================== -->
+    <div id="gameInfoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+      <div class="modal-card info-card">
+        <span class="modal-kicker">PROJECT G0381</span>
+        <h2 id="infoTitle">About Planet Explorer</h2>
+        <p class="modal-sub">
+          <strong>G0381: Planet Explorer</strong> is an interactive 2D educational space game built with HTML5 Canvas, CSS3, and modular JavaScript.
+        </p>
+        <div class="info-block">
+          <h3>Educational Focus</h3>
+          <p>Learn to recognize all 8 planets of our Solar System—<strong>Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune</strong>—through visual planetary characteristics, telemetry clues, and real astronomy facts.</p>
+        </div>
+        <div class="info-block">
+          <h3>Scoring System</h3>
+          <ul>
+            <li><strong>+150 pts:</strong> First-try correct planet identification (+100 pts on retry)</li>
+            <li><strong>+75 pts:</strong> Collecting a Scientific Data Pod</li>
+            <li><strong>Time &amp; Shield Bonus:</strong> Awarded upon completing Level 2</li>
+          </ul>
+        </div>
+        <div class="modal-row">
+          <button id="btnCloseInfo" class="btn btn-primary" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PLANETARY CODEX MODAL ==================== -->
+    <div id="codexModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="codexTitle">
+      <div class="modal-card codex-card">
+        <span class="modal-kicker">SOLAR SYSTEM ARCHIVE</span>
+        <h2 id="codexTitle">Planetary Codex (8 Worlds)</h2>
+        <p class="modal-sub">Explore and identify planets in Levels 1 and 2 to unlock full scientific telemetry entries.</p>
+        <div id="codexGrid" class="codex-grid"></div>
+        <div class="modal-row">
+          <button id="btnCloseCodex" class="btn btn-primary" type="button">Close Archive</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== IN-GAME DATA LOG MODAL ==================== -->
+    <div id="dataLogModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dataLogTitle">
+      <div class="modal-card info-card">
+        <span class="modal-kicker">SCIENCE TELEMETRY</span>
+        <h2 id="dataLogTitle">Collected Scientific Data</h2>
+        <p class="modal-sub">Live log of planetary telemetry and sensor data pods gathered during this mission.</p>
+        <div class="samples-box">
+          <h3>Active Mission Samples</h3>
+          <ul id="inGameSamplesList" class="samples-list"></ul>
+        </div>
+        <div class="modal-row">
+          <button id="btnCloseDataLog" class="btn btn-primary" type="button">Resume Flight</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/audio/sfx.js"></script>
+  <script src="js/planets-data.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
