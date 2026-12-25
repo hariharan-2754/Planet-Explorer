@@ -325,6 +325,7 @@
         btnCloseInfo: document.getElementById('btnCloseInfo'),
         codexModal: document.getElementById('codexModal'),
         codexGrid: document.getElementById('codexGrid'),
+        btnResetProgress: document.getElementById('btnResetProgress'),
         btnCloseCodex: document.getElementById('btnCloseCodex'),
         dataLogModal: document.getElementById('dataLogModal'),
         inGameSamplesList: document.getElementById('inGameSamplesList'),
@@ -433,10 +434,30 @@
 
       this.bindTap(this.dom.btnCodex, () => {
         this.sfx.uiClick();
+        this.resetConfirmPending = false;
+        if (this.dom.btnResetProgress) {
+          this.dom.btnResetProgress.textContent = 'Reset Progress';
+        }
         this.openCodexModal();
+      });
+      this.bindTap(this.dom.btnResetProgress, () => {
+        if (!this.resetConfirmPending) {
+          this.resetConfirmPending = true;
+          this.dom.btnResetProgress.textContent = 'Confirm Reset?';
+          this.sfx.uiClick();
+          return;
+        }
+        this.resetConfirmPending = false;
+        this.dom.btnResetProgress.textContent = 'Reset Progress';
+        this.progressData = { discovered: [], bestScore: 0, unlockedLevels: [1], completedLevels: [] };
+        this.saveProgress();
+        this.updateMenuProgress();
+        this.openCodexModal();
+        this.sfx.uiClick();
       });
       this.bindTap(this.dom.btnCloseCodex, () => {
         this.sfx.uiClick();
+        this.resetConfirmPending = false;
         this.dom.codexModal.classList.add('hidden');
       });
 
