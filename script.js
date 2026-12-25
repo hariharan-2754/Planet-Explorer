@@ -461,6 +461,28 @@
         this.dom.codexModal.classList.add('hidden');
       });
 
+      // Allow dismissing secondary informational modals by tapping the backdrop
+      [
+        { modal: this.dom.howToPlayModal, close: () => this.dom.howToPlayModal.classList.add('hidden') },
+        { modal: this.dom.gameInfoModal, close: () => this.dom.gameInfoModal.classList.add('hidden') },
+        {
+          modal: this.dom.codexModal,
+          close: () => {
+            this.resetConfirmPending = false;
+            this.dom.codexModal.classList.add('hidden');
+          }
+        },
+        { modal: this.dom.dataLogModal, close: () => this.closeDataLogModal() }
+      ].forEach(({ modal, close }) => {
+        if (!modal) return;
+        modal.addEventListener('click', (ev) => {
+          if (ev.target === modal) {
+            this.sfx.uiClick();
+            close();
+          }
+        });
+      });
+
       const handleMuteToggle = () => {
         const muted = this.sfx.toggleMute();
         this.dom.btnMenuMute.textContent = muted ? 'Sound: OFF' : 'Sound: ON';
