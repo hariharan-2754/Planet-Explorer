@@ -1209,6 +1209,21 @@
         const diff = Math.atan2(Math.sin(targetAngle - this.player.angle), Math.cos(targetAngle - this.player.angle));
         this.player.angle += diff * Math.min(1, dt * 14);
         this.player.isMoving = true;
+
+        if (Math.random() < 0.45 && this.particles.length < 140) {
+          const tailX = this.player.x - Math.cos(this.player.angle) * 20;
+          const tailY = this.player.y - Math.sin(this.player.angle) * 20;
+          this.particles.push({
+            x: tailX + (Math.random() - 0.5) * 6,
+            y: tailY + (Math.random() - 0.5) * 6,
+            vx: -Math.cos(this.player.angle) * 35 + (Math.random() - 0.5) * 16,
+            vy: -Math.sin(this.player.angle) * 35 + (Math.random() - 0.5) * 16,
+            size: 1.8 + Math.random() * 1.4,
+            color: '#38bdf8',
+            life: 0.25,
+            maxLife: 0.25
+          });
+        }
       } else {
         this.player.isMoving = false;
       }
