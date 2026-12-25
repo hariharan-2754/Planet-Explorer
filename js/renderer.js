@@ -388,6 +388,18 @@
         const drawX = p.x - sprite.width / 2;
         const drawY = p.y + bobY - sprite.height / 2;
 
+        // Faint scanner range boundary for unidentified planets
+        if (!p.identified && p.id !== nearbyPlanetId) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+          ctx.lineWidth = 1.25;
+          ctx.setLineDash([4, 8]);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y + bobY, p.def.radius + 85, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
         // Proximity scan target ring & prompt
         if (!p.identified && p.id === nearbyPlanetId) {
           const pulse = 1 + 0.08 * Math.sin(timeSec * 6);
