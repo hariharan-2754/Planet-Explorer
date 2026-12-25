@@ -11,6 +11,7 @@
       name: 'Mercury',
       type: 'Terrestrial Planet',
       order: '1st from the Sun',
+      stats: 'Diameter: 4,879 km • Moons: 0',
       radius: 30,
       colors: {
         base: '#9ca3af',
@@ -29,6 +30,7 @@
       name: 'Venus',
       type: 'Terrestrial Planet',
       order: '2nd from the Sun',
+      stats: 'Diameter: 12,104 km • Moons: 0',
       radius: 36,
       colors: {
         base: '#eab308',
@@ -47,6 +49,7 @@
       name: 'Earth',
       type: 'Terrestrial Planet',
       order: '3rd from the Sun',
+      stats: 'Diameter: 12,742 km • Moons: 1',
       radius: 38,
       colors: {
         base: '#2563eb',
@@ -65,6 +68,7 @@
       name: 'Mars',
       type: 'Terrestrial Planet',
       order: '4th from the Sun',
+      stats: 'Diameter: 6,779 km • Moons: 2',
       radius: 33,
       colors: {
         base: '#dc2626',
@@ -83,6 +87,7 @@
       name: 'Jupiter',
       type: 'Gas Giant',
       order: '5th from the Sun',
+      stats: 'Diameter: 139,820 km • Moons: 95',
       radius: 48,
       colors: {
         base: '#d97706',
@@ -102,6 +107,7 @@
       name: 'Saturn',
       type: 'Gas Giant',
       order: '6th from the Sun',
+      stats: 'Diameter: 116,460 km • Moons: 146',
       radius: 41,
       hasRings: true,
       ringTilt: -0.35,
@@ -123,6 +129,7 @@
       name: 'Uranus',
       type: 'Ice Giant',
       order: '7th from the Sun',
+      stats: 'Diameter: 50,724 km • Moons: 28',
       radius: 38,
       hasRings: true,
       ringTilt: 1.25,
@@ -144,6 +151,7 @@
       name: 'Neptune',
       type: 'Ice Giant',
       order: '8th from the Sun',
+      stats: 'Diameter: 49,244 km • Moons: 16',
       radius: 38,
       colors: {
         base: '#1d4ed8',

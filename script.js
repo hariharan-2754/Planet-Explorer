@@ -287,6 +287,7 @@
         quizPreviewCanvas: document.getElementById('quizPreviewCanvas'),
         quizPlanetType: document.getElementById('quizPlanetType'),
         quizPlanetOrder: document.getElementById('quizPlanetOrder'),
+        quizPlanetStats: document.getElementById('quizPlanetStats'),
         quizClueText: document.getElementById('quizClueText'),
         quizChoices: document.getElementById('quizChoices'),
         quizFeedback: document.getElementById('quizFeedback'),
@@ -945,6 +946,9 @@
       const def = planetObj.def;
       this.dom.quizPlanetType.textContent = def.type;
       this.dom.quizPlanetOrder.textContent = def.order;
+      if (this.dom.quizPlanetStats) {
+        this.dom.quizPlanetStats.textContent = def.stats || '';
+      }
       this.dom.quizClueText.textContent = def.clue;
       this.dom.quizFeedback.classList.add('hidden');
       this.dom.quizFeedback.classList.remove('feedback-ok', 'feedback-err');
