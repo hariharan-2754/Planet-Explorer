@@ -1,0 +1,22 @@
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+
+# OS & Thumbnails
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & Temporary Files
+*.log
+npm-debug.log*
+.vercel/
