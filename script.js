@@ -624,6 +624,11 @@
         }
 
         if (e.code === 'Escape' || e.code === 'KeyP') {
+          if (this.state === STATES.MENU) {
+            this.resetConfirmPending = false;
+            this.hideAllModals();
+            return;
+          }
           if (this.state === STATES.PLAYING || this.state === STATES.PAUSED) {
             this.togglePause();
           } else if (this.state === STATES.SCAN_QUIZ && this.quizSolved) {
