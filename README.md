@@ -33,3 +33,18 @@ Then open `http://localhost:8038/` in your browser.
 - **+75 pts**: Collecting a Scientific Data Pod
 - **Level 2 Bonuses**: `+5 pts` per remaining second and `+50 pts` per remaining Hull Shield upon completion
 - **Unlocking**: Only Level 1 is unlocked initially; completing Level 1 unlocks Level 2 and saves progress in `localStorage`.
+
+## Project Structure
+```text
+planet-explorer/
+├── index.html          # Main UI, HUD, canvas stage, and modals
+├── style.css           # Deep-space theme and responsive layouts
+├── script.js           # Game engine, state machine, and controls
+├── js/
+│   ├── planets-data.js # Solar System dataset and level configs
+│   └── renderer.js     # 2D Canvas rendering and visual effects
+└── assets/
+    ├── audio/sfx.js    # Procedural Web Audio API synthesizer
+    ├── images/         # Logo emblem SVG
+    └── sprites/        # Craft, pod, asteroid, and drone SVGs
+```
