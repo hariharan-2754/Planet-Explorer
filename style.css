@@ -341,6 +341,12 @@ button:focus-visible,
   }
 }
 
+.level-card:not(.locked):active,
+.choice-btn:not(:disabled):active {
+  transform: scale(0.98);
+  border-color: var(--cyan);
+}
+
 .level-card.locked {
   opacity: 0.68;
   cursor: not-allowed;
