@@ -343,6 +343,7 @@ button:focus-visible,
     transform: translateY(-2px);
     border-color: var(--cyan);
     background: rgba(20, 33, 66, 0.9);
+    box-shadow: 0 10px 24px rgba(56, 189, 248, 0.18);
   }
 }
 
