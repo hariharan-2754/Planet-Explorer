@@ -787,7 +787,7 @@
 
         const p = document.createElement('p');
         p.textContent = unlocked
-          ? `${planetDef.type}. ${planetDef.fact}`
+          ? `${planetDef.type} (${planetDef.stats}). ${planetDef.fact}`
           : `Clue: ${planetDef.clue}`;
 
         info.appendChild(h3);
