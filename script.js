@@ -487,6 +487,8 @@
         const muted = this.sfx.toggleMute();
         this.dom.btnMenuMute.textContent = muted ? 'Sound: OFF' : 'Sound: ON';
         this.dom.btnGameMute.textContent = muted ? 'Muted' : 'SFX';
+        this.dom.btnMenuMute.classList.toggle('btn-muted', muted);
+        this.dom.btnGameMute.classList.toggle('btn-muted', muted);
         if (!muted) this.sfx.uiClick();
       };
       this.bindTap(this.dom.btnMenuMute, handleMuteToggle);
