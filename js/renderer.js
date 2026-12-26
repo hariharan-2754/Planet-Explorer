@@ -475,6 +475,16 @@
         ctx.arc(pod.x, py, haloR, 0, Math.PI * 2);
         ctx.fill();
 
+        // Outer telemetry ping ring
+        const pingPhase = (timeSec * 0.9 + pod.x * 0.01) % 1;
+        ctx.save();
+        ctx.strokeStyle = `rgba(52, 211, 153, ${(0.55 * (1 - pingPhase)).toFixed(2)})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(pod.x, py, 16 + pingPhase * 18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
         if (sprite && sprite.loaded) {
           ctx.save();
           ctx.translate(pod.x, py);
