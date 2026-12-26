@@ -1,0 +1,16 @@
+{
+  "name": "g0381-planet-explorer",
+  "version": "1.0.0",
+  "description": "G0381: Planet Explorer — 2D educational space exploration game built with HTML5 Canvas, CSS3, and modular JavaScript.",
+  "private": true,
+  "scripts": {
+    "start": "python -m http.server 8038"
+  },
+  "keywords": [
+    "educational-game",
+    "html5-canvas",
+    "solar-system",
+    "planet-explorer",
+    "g0381"
+  ]
+}
