@@ -645,6 +645,15 @@
           return;
         }
 
+        if (this.state === STATES.SCAN_QUIZ && !this.quizSolved && ['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
+          const idx = Number(e.code.replace('Digit', '')) - 1;
+          const btn = this.dom.quizChoices.querySelectorAll('.choice-btn')[idx];
+          if (btn && !btn.disabled) {
+            btn.click();
+          }
+          return;
+        }
+
         this.keys.add(e.code);
       });
 
