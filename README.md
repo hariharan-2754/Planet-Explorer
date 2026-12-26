@@ -27,3 +27,9 @@ python -m http.server 8038
 ```
 
 Then open `http://localhost:8038/` in your browser.
+
+## Scoring & Progression
+- **+150 pts**: First-try correct planet identification (`+100 pts` on retry)
+- **+75 pts**: Collecting a Scientific Data Pod
+- **Level 2 Bonuses**: `+5 pts` per remaining second and `+50 pts` per remaining Hull Shield upon completion
+- **Unlocking**: Only Level 1 is unlocked initially; completing Level 1 unlocks Level 2 and saves progress in `localStorage`.
