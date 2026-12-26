@@ -780,6 +780,10 @@
     openCodexModal() {
       const grid = this.dom.codexGrid;
       grid.innerHTML = '';
+      const codexTitle = document.getElementById('codexTitle');
+      if (codexTitle) {
+        codexTitle.textContent = `Planetary Codex (${this.progressData.discovered.length} / 8 Discovered)`;
+      }
 
       Object.values(global.GameData.PLANETS).forEach((planetDef) => {
         const unlocked = this.progressData.discovered.includes(planetDef.id);
