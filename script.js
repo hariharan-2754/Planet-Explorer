@@ -759,6 +759,13 @@
       this.hideAllModals();
       this.keys.clear();
       this.clearTouchDirs();
+      if (this.toastTimeout) {
+        clearTimeout(this.toastTimeout);
+        this.toastTimeout = null;
+      }
+      if (this.dom.toastBanner) {
+        this.dom.toastBanner.classList.add('hidden');
+      }
       this.state = STATES.MENU;
       this.updateMenuProgress();
       this.dom.gameScreen.classList.remove('active');
